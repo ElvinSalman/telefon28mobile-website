@@ -1,6 +1,23 @@
 export const locales = ["az", "ru", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const copy = {
+ campaignCleanup: ["Şəkil təmizlənməsini təkrar et","Повторить очистку изображений","Retry image cleanup"],
+ campaigns: ["Kampaniyalar","Акции","Campaigns"],
+ campaignAdd: ["Yeni kampaniya","Добавить акцию","Add campaign"],
+ campaignTitle: ["Başlıq","Заголовок","Title"],
+ campaignDescription: ["Təsvir","Описание","Description"],
+ campaignCta: ["Düymə mətni","Текст кнопки","Button label"],
+ campaignDestination: ["Keçid (/catalog və ya https://)","Ссылка (/catalog или https://)","Destination (/catalog or https://)"],
+ campaignImage: ["Kampaniya şəkli","Изображение акции","Campaign image"],
+ campaignStart: ["Başlanğıc","Начало","Starts"],campaignEnd: ["Bitmə","Окончание","Ends"],
+ campaignOrder: ["Sıra","Порядок","Order"],campaignActive: ["Aktiv","Включена","Enabled"],
+ campaignPreview: ["Önizləmə","Предпросмотр","Preview"],campaignSave: ["Saxla","Сохранить","Save"],
+ campaignEdit: ["Redaktə et","Редактировать","Edit"],campaignDelete: ["Sil","Удалить","Delete"],
+ campaignDeleteConfirm: ["Kampaniya həmişəlik silinsin?","Удалить акцию навсегда?","Permanently delete this campaign?"],
+ campaignEmpty: ["Hələ kampaniya yoxdur.","Акций пока нет.","No campaigns yet."],
+ campaign_active: ["Aktiv","Активна","Active"],campaign_inactive: ["Deaktiv","Отключена","Inactive"],
+ campaign_scheduled: ["Planlaşdırılıb","Запланирована","Scheduled"],campaign_expired: ["Bitib","Завершена","Expired"],
+ cleanupPending: ["Saxlanıldı; köhnə şəkil təmizlənməsi tamamlanmadı.","Сохранено; старое изображение не удалено.","Saved; old image cleanup is pending."],
  previousPrice: ["Əvvəlki qiymət", "Прежняя цена", "Previous price"],
  sellingPrice: ["Satış qiyməti", "Текущая цена", "Current price"],
  discountOnly: ["Yalnız endirimli", "Только со скидкой", "Discounted only"],

@@ -26,3 +26,15 @@ Continue this branch; do not deploy this partial implementation. Production data
 Read only needed existing files: lib/catalog-data.ts, components/inventory.tsx, components/home.tsx, components/owner-public.tsx, app/api/trade-in/route.ts, app/admin/[[...section]]/page.tsx, components/admin-console.tsx, app/api/admin/route.ts.
 Public data uses React request cache, not persistent static caching. Future scheduled campaigns also need client refresh/eligibility timer for already-open pages.
 Prior custom-domain tests resolved telefon28mobile.az to 10.10.10.10 locally; retry when ready, never change DNS without authorization. Existing Vercel URL can verify deployment but does not replace requested custom-domain verification.
+
+## Continuation — discount import and campaigns
+- Added 202612030002_discount_import.sql: preserves valid discounts, atomically clears previous price when imported selling price reaches/exceeds it. Six-column template unchanged. Isolated PostgreSQL tests verify rollback restores both fields on a later invalid import row.
+- Added campaign admin/public implementation: /admin/campaigns, protected CRUD/image upload endpoints, localized content/CTA, Asia/Baku scheduling, order, preview, image replacement, confirmation on delete, durable cleanup queue and retry.
+- Public campaign section below hero: zero hides, one static, multiple manually navigable. Refetches uncached data every 15 seconds and on tab activation; scheduled eligibility/expiry updates on open pages within that interval.
+- Added 202612030003_campaigns.sql with admin RLS, eligible public reads, Storage bucket/policies, cleanup queue and date checks. NOT APPLIED.
+- Tests: discounts/campaign unit tests passed; isolated PGlite executed all three new migrations and tested import clearing/preservation/rollback and campaign date/cleanup behavior. Typecheck and lint passed. Build passed before the final cleanup retry addition; rerun before release.
+- Campaign end-to-end authenticated browser tests, real Storage cleanup/retry, accessibility/responsive review and admin input conflict handling remain to verify. Do not describe campaign feature as production-verified.
+- The previous checkpoint's statements that campaigns and import fixes are 'not started' are superseded by this section.
+- Remaining major features unchanged: managed dynamic hero, Trade-in valuations/calculator/snapshots, credit configuration/calculators, integration/regressions, production migrations, main merge/push/deployment.
+- Isolated migration runner is .vercel/test-upgrade.mjs (ignored, uses existing temporary PGlite installation); migrate it into durable test infrastructure before final handover if desired. No production rows or accounts changed.
+- Final build after cleanup retry addition: PASS.

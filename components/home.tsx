@@ -1,5 +1,6 @@
 "use client";
 import { ProductPrice } from "./product-price";
+import {Campaigns} from "./campaigns";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
@@ -183,6 +184,7 @@ export function Home() {
           )}
         </div>
       </section>
+      <Campaigns />
       <div className="wrap">
         <section className="section">
           <div className="sectionHead">

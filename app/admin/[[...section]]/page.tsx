@@ -1,3 +1,4 @@
+import {AdminCampaigns} from "@/components/admin-campaigns";
 import { readPages } from "@/lib/read-pages";
 import { redirect, notFound } from "next/navigation";
 import { adminDb } from "@/lib/db";
@@ -6,6 +7,7 @@ import { logout } from "../actions";
 import {AdminThemeSwitch} from "@/components/admin-theme";
 import { AdminConsole } from "@/components/admin-console";
 const sections = {
+  campaigns: "Kampaniyalar",
   overview: "İcmal",
   products: "Məhsullar",
   categories: "Kateqoriyalar / Brendlər",
@@ -100,7 +102,7 @@ export default async function Admin({
           </Link>
         ))}
       </nav>
-      <AdminConsole
+      {tab === "campaigns" ? <AdminCampaigns /> : <AdminConsole
         key={tab}
         tab={tab}
         newProduct={query.new==="1"}
@@ -115,7 +117,7 @@ export default async function Admin({
           stats: stats.data || [],
           whatsapp: settings.data?.whatsapp || "",
         }}
-      />
+      />}
     </div>
   );
 }
