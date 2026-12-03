@@ -65,3 +65,6 @@ Authoritative attachment d3533680-68c5-4f4d-b30b-d5f01a81acf7. Added root-stable
 
 ## Production migration verification
 All six migrations 202612030001–006 applied and confirmed in remote history on 2026-12-03. CLI emitted a nonfatal pg-delta catalog-cache certificate-file warning after SQL application; explicit migration-history and inventory queries passed. All recorded counts and the WhatsApp setting exactly match the pre-migration baseline. No local test content copied. Deployment remains next.
+
+## Released and verified — 2026-12-03
+Application commit 6fc429e merged/pushed to main. Existing Vercel production deployment dpl_9W1zgozeztBTPfcg6jmktKMMM8Bk Ready; custom domain and Vercel alias verified. 18 public routes, admin guard, public APIs, live autoplay and product credit link passed. Production record counts preserved; all six migrations applied. Legal approval obtained and published. FINAL_ACCEPTANCE_REPORT.md is the authoritative acceptance evidence and limitations; UPGRADE_HANDOVER.md contains AZ administrator instructions. No remaining infrastructure or credential blocker. Actual campaigns/valuations/credit terms are owner configuration, deliberately empty. No local test data was migrated. The original delay sequence was not recorded; see report for the verified mechanism and scope of the fix.

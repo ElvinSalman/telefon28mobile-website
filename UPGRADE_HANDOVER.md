@@ -17,3 +17,6 @@ Production data is not seeded from local data. Six 20261203 migrations are curre
 
 ## Evidence locations
 Local screenshots under .vercel/qa-*.png (intentionally not committed). UPGRADE_CHECKPOINT.md records test milestones. LEGAL_CONTENT_REVIEW.md records the approved multilingual legal copy. Production-domain verification and final deployment are still pending.
+
+## Release update
+Application commit 6fc429e is deployed to the existing production project. All six migrations are applied, record preservation checks passed, and custom-domain smoke checks passed. Earlier pending-release notes above are superseded. See FINAL_ACCEPTANCE_REPORT.md for complete results and verified limitations.
