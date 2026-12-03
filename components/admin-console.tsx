@@ -65,6 +65,7 @@ export type Data = {
     storage: string;
     condition: string;
     notes: string;
+    estimate?: {old_device:string;storage:string;valuation:number;new_product:string;new_price:number;difference:number};
     status: string;
   }[];
   stats: { day: string; event: string; subject: string; count: number }[];
@@ -503,6 +504,7 @@ export function AdminConsole({
                   >
                 )[r.condition] || r.condition}{" "}
                 · {r.notes}
+                {r.estimate&&<span> · {r.estimate.old_device} / {r.estimate.storage}: {r.estimate.valuation} AZN → {r.estimate.new_product}: {r.estimate.new_price} AZN · +{r.estimate.difference} AZN</span>}
               </p>
               <small>
                 {adminDate(r.created_at)}

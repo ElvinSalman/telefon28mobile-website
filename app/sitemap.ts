@@ -13,6 +13,7 @@ export default async function sitemap() {
       "/contact",
       "/stores",
       "/trade-in",
+      "/credit",
       "/faq",
       ...products.map((p) => "/products/" + p.slug),
     ].map((p) => ({

@@ -1,4 +1,5 @@
 "use client";
+import {legalContent} from "@/lib/legal-content";
 import { ProductPrice } from "./product-price";
 
 import Link from "next/link";
@@ -97,7 +98,7 @@ export function Shopping({ page }: { page: "wishlist" | "cart" | "checkout" }) {
                     <small>× {cart[p.slug]}</small>
                   )}
                 </div>
-                <div><ProductPrice product={p} /><b>{money(p.price * cart[p.slug])}</b></div>
+                <div className="cartPricing"><ProductPrice product={p} /><div className="cartSubtotal"><small>{t("total")} · ×{cart[p.slug]}</small><b>{money(p.price * cart[p.slug])}</b></div></div>
               </div>
             ))}
           </section>
@@ -128,7 +129,7 @@ export function Shopping({ page }: { page: "wishlist" | "cart" | "checkout" }) {
   );
 }
 export function Info({ page }: { page: string }) {
-  const { t, link } = useText();
+  const { t, link, locale } = useText();
   const { whatsapp } = useInventory();
   const contact = { whatsapp, phone: "+" + whatsapp };
   const wa = "https://wa.me/" + contact.whatsapp;
@@ -212,8 +213,7 @@ export function Info({ page }: { page: string }) {
         </div>
       ) : (
         <div className="box">
-          {page === "privacy" && <p>{t("tradePrivacy")}</p>}
-          <p>{t(page === "promo" ? "noPromo" : "pending")}</p>
+          {page === "privacy" || page === "terms" ? legalContent[locale][page].map((paragraph,i)=><p key={i}>{paragraph}</p>) : <p>{t(page === "promo" ? "noPromo" : "pending")}</p>}
           <Link className="textlink" href={link("contact")}>
             {t("contact")} ↗
           </Link>

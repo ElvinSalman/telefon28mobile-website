@@ -36,6 +36,8 @@ export const productInput = z.object({
   status: z.enum(["draft", "published", "archived"]).default("draft"),
 }).refine(p => p.compare_at_price == null || p.compare_at_price > p.price, {path:["compare_at_price"],message:"Previous price must exceed selling price"});
 export const tradeSchema = z.object({
+  valuation_id: z.uuid().optional(),
+  new_product_id: z.uuid().optional(),
   name: z.string().trim().min(2).max(100),
   phone: z
     .string()
@@ -48,4 +50,4 @@ export const tradeSchema = z.object({
   notes: z.string().max(1500),
   consent: z.literal(true),
   website: z.literal(""),
-});
+}).refine(v=>!!v.valuation_id===!!v.new_product_id);

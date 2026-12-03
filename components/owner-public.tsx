@@ -1,4 +1,7 @@
 "use client";
+import type {Valuation} from "@/lib/calculators";
+import type {Product} from "@/data/products";
+import {money} from "./hooks";
 import { useState } from "react";
 import { MapPin, ArrowUpRight, MessageCircle } from "lucide-react";
 import {WhatsAppLink} from "./whatsapp-link";
@@ -38,20 +41,24 @@ export function Stores() {
     </section>
   );
 }
-export function Trade() {
+export function Trade({selection,inline=false}:{inline?:boolean;selection?:{valuation:Valuation;product:Product;difference:number}}={}) {
+  const {whatsapp}=useInventory();
+  const [contact,setContact]=useState({name:"",phone:""});
   const { t, link } = useText();
   const [state, set] = useState("");
   return (
-    <section className="wrap inner">
-      <h1>{t("trade-in")}</h1>
+    <section className={inline?"tradeRequest":"wrap inner"}>
+      {inline?<h2>{t("sendRequest")}</h2>:<h1>{t("trade-in")}</h1>}
       <form
         className="box ownerForm"
+        onChange={e=>{const f=new FormData(e.currentTarget);setContact({name:String(f.get("name")||""),phone:String(f.get("phone")||"")});}}
         onSubmit={async (e) => {
           e.preventDefault();
           const f = e.currentTarget;
           const data = Object.fromEntries(new FormData(f));
           const value = tradeSchema.safeParse({
             ...data,
+            ...(selection?{valuation_id:selection.valuation.id,new_product_id:selection.product.id}:{}),
             consent: data.consent === "on",
           });
           if (!value.success) {
@@ -65,7 +72,7 @@ export function Trade() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(value.data),
             });
-            set(res.ok ? "submitted" : res.status === 429 ? "rate" : "failed");
+            set(res.ok ? "submitted" : res.status === 429 ? "rate" : res.status===409?"estimateChanged":"failed");
             if (res.ok) f.reset();
           } catch {
             set("failed");
@@ -73,11 +80,14 @@ export function Trade() {
         }}
       >
         <p>{t("tradeIntro")}</p>
-        {(["name", "phone", "model", "storage"] as const).map((k) => (
+        {selection&&<><input type="hidden" name="model" value={selection.valuation.brand+" "+selection.valuation.model}/><input type="hidden" name="storage" value={selection.valuation.storage}/></>}
+        {(["name", "phone", "model", "storage"] as const).filter(k=>!selection||(k!=="model"&&k!=="storage")).map((k) => (
           <label key={k}>
             {t(k === "phone" ? "tel" : k)}
             <input
               name={k}
+              value={selection&&k==="model"?selection.valuation.brand+" "+selection.valuation.model:selection&&k==="storage"?selection.valuation.storage:undefined}
+              readOnly={!!selection&&(k==="model"||k==="storage")}
               required
               type={k === "phone" ? "tel" : "text"}
               maxLength={k === "phone" ? 22 : 80}
@@ -113,6 +123,7 @@ export function Trade() {
         <button className="button primary" disabled={state === "busy"}>
           {t("sendRequest")}
         </button>
+        {selection&&<WhatsAppLink className="button outline" href={'https://wa.me/'+whatsapp+'?text='+encodeURIComponent([t('trade-in'),contact.name,contact.phone,selection.valuation.brand+' '+selection.valuation.model+' · '+selection.valuation.storage,t('valuation')+': '+t('upTo')+' '+money(selection.valuation.value),selection.product.name+' · '+selection.product.storage+' · '+money(selection.product.price),t('additionalPayment')+': '+money(selection.difference),t('tradeEstimateNotice'),selection.valuation.value>selection.product.price?t('noRefund'):''].filter(Boolean).join('\n'))}>{t('inquire')}</WhatsAppLink>}
         {state && <p role="status">{t(state as "submitted")}</p>}
       </form>
     </section>

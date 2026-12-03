@@ -172,6 +172,7 @@ export function Detail({ p }: { p: Product }) {
           <h2><ProductPrice product={p} /></h2>
           <small>{t("priceNote")}</small>
           <Actions p={p} />
+          <Link className="button outline productCreditAction" href={link("credit")+"?product="+encodeURIComponent(p.slug)}>{t("credit")}</Link>
           <div className="productContactActions">
             <div>
               <OrderButton lines={[{ slug: p.slug, qty: 1, price: p.price }]} />

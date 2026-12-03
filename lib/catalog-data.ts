@@ -1,3 +1,4 @@
+import type {HeroSlide} from "./hero";
 import { readPages } from "./read-pages";
 import { cache } from "react";
 import { publicDb, dbUrl } from "./db";
@@ -6,6 +7,8 @@ import type { Product } from "@/data/products";
 export const loadShop = cache(async () => {
   const fallback = {
     products: [] as Product[],
+    heroSlides: [] as HeroSlide[],
+    heroFailed:true,
     locations: branches,
     categories: [] as { slug: string; az: string; en: string; ru: string }[],
     whatsapp: "994556002001",
@@ -13,7 +16,7 @@ export const loadShop = cache(async () => {
   };
   try {
     const db = publicDb();
-    const [items, cats, places, settings] = await Promise.all([
+    const [items, cats, places, settings, slides] = await Promise.all([
       readPages((from, to) =>
         db
           .from("products")
@@ -33,11 +36,15 @@ export const loadShop = cache(async () => {
         .select("name,address,phone,hours,map_url")
         .order("sort_order"),
       db.from("site_settings").select("whatsapp").eq("id", 1).single(),
+      db.from("hero_slides").select("*").order("sort_order").order("id"),
     ]);
     if (items.error || cats.error || places.error || settings.error)
       return fallback;
     return {
+      heroSlides: (slides.data || []) as HeroSlide[],
+      heroFailed:!!slides.error,
       products: items.data.map((r): Product => ({
+        id: r.id,
         slug: r.slug,
         name: r.name,
         category: r.category_id,

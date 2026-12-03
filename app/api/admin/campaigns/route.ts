@@ -4,6 +4,7 @@ import {sameOrigin,body} from '@/lib/ingest';
 import {campaignInput} from '@/lib/campaigns';
 import {z} from 'zod';
 import sharp from 'sharp';
+import {databaseError} from '@/lib/admin-errors';
 export async function GET(){const db=await adminDb();if(!db)return new Response(null,{status:403});const r=await db.from('campaigns').select('*').order('sort_order').order('id');return Response.json({campaigns:r.data||[]},{status:r.error?503:200,headers:{'Cache-Control':'no-store'}});}
 export async function POST(req:Request){
  const db=await adminDb();if(!db||!sameOrigin(req))return new Response(null,{status:403});
@@ -27,6 +28,6 @@ export async function POST(req:Request){
    const cleanupPending=!(await cleanCampaignImages(db));return Response.json({ok:true,cleanupPending});
   }
   const record=campaignInput.parse(a);const r=record.id?await db.from('campaigns').update(record).eq('id',record.id).select('*').single():await db.from('campaigns').insert(record).select('*').single();
-  if(r.error)throw Error('save');return Response.json({campaign:r.data});
- }catch{return Response.json({error:'CAMPAIGN_INVALID'},{status:422});}
+  if(r.error)return databaseError(r.error);return Response.json({campaign:r.data});
+ }catch(e){console.warn(JSON.stringify({scope:'admin-media',code:e instanceof z.ZodError?'VALIDATION':e instanceof Error?e.message:'UNKNOWN'}));return Response.json({error:'INVALID_REQUEST'},{status:422});}
 }

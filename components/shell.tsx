@@ -2,7 +2,7 @@
 import { useEffect, useState, createContext, useContext } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ThemeProvider, useTheme } from "next-themes";
+import { useTheme } from "next-themes";
 import { MotionConfig, motion } from "motion/react";
 import {
   Menu,
@@ -38,11 +38,11 @@ export function Shell({
   children: React.ReactNode;
 }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+    <>
       <MotionConfig reducedMotion="user">
         <Frame key={locale}>{children}</Frame>
       </MotionConfig>
-    </ThemeProvider>
+    </>
   );
 }
 function Frame({ children }: { children: React.ReactNode }) {
@@ -66,7 +66,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       return () => clearTimeout(timer);
     }
   }, [notice]);
-  const nav = ["catalog", "trade-in", "services", "stores"] as const;
+  const nav = ["catalog", "trade-in", "credit", "services", "stores"] as const;
   const cats = categories;
   return (
     <Notice.Provider value={(s) => setNotice(s)}>

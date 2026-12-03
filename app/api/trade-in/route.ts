@@ -12,7 +12,8 @@ export async function POST(req: Request) {
     if (!(await limited(req, "trade", 3, 3600)))
       return new Response(null, { status: 429 });
     const r = await eventDb().rpc("shop_trade", { payload: input });
-    return new Response(null, { status: r.error ? 503 : 201 });
+    if(r.error)console.warn(JSON.stringify({scope:'trade-in',code:r.error.code}));
+    return new Response(null, { status: r.error ? r.error.message==='ESTIMATE_UNAVAILABLE'?409:503 : 201 });
   } catch {
     return new Response(null, { status: 503 });
   }

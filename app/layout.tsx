@@ -1,3 +1,4 @@
+import {AdminTheme} from "@/components/admin-theme";
 import "./shop.css";
 import { cookies } from "next/headers";
 import "./globals.css";
@@ -12,7 +13,7 @@ export default async function Root({
       lang={jar.get("active-language")?.value || "az"}
       suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body><AdminTheme>{children}</AdminTheme></body>
     </html>
   );
 }

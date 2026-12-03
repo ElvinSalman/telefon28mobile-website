@@ -1,12 +1,17 @@
+import {AdminCalculators} from "@/components/admin-calculators";
+import {AdminHero} from "@/components/admin-hero";
 import {AdminCampaigns} from "@/components/admin-campaigns";
 import { readPages } from "@/lib/read-pages";
 import { redirect, notFound } from "next/navigation";
 import { adminDb } from "@/lib/db";
-import Link from "next/link";
+import {AdminFrame} from "@/components/admin-frame";
 import { logout } from "../actions";
-import {AdminThemeSwitch} from "@/components/admin-theme";
+
 import { AdminConsole } from "@/components/admin-console";
 const sections = {
+  valuations: "Trade-in qiymətləndirmə",
+  credit: "Kredit şərtləri",
+  hero: "Ana səhifə slayderi",
   campaigns: "Kampaniyalar",
   overview: "İcmal",
   products: "Məhsullar",
@@ -83,26 +88,8 @@ export default async function Admin({
   )
     throw Error("İdarəetmə məlumatları yüklənmədi");
   return (
-    <div className="wrap inner">
-      <header className="adminHeader">
-        <Link href="/az">Telefon28Mobile ↗</Link>
-        <div className="contactActions"><Link className="button outline" href="/admin/password">Şifrəni dəyiş</Link><AdminThemeSwitch/><form action={logout}>
-          <button>Çıxış</button>
-        </form></div>
-      </header>
-      <h1>{sections[tab as keyof typeof sections]}</h1>
-      <nav className="adminTabs">
-        {Object.entries(sections).map(([s, label]) => (
-          <Link
-            aria-current={s === tab}
-            href={"/admin/" + (s === "overview" ? "" : s)+"?days="+days}
-            key={s}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
-      {tab === "campaigns" ? <AdminCampaigns /> : <AdminConsole
+    <AdminFrame tab={tab} logout={logout}>
+      {tab === "valuations" || tab === "credit" ? <AdminCalculators kind={tab === "credit"?"credit":"valuation"}/> : tab === "hero" ? <AdminHero products={products.data || []} /> : tab === "campaigns" ? <AdminCampaigns /> : <AdminConsole
         key={tab}
         tab={tab}
         newProduct={query.new==="1"}
@@ -118,7 +105,7 @@ export default async function Admin({
           whatsapp: settings.data?.whatsapp || "",
         }}
       />}
-    </div>
+    </AdminFrame>
   );
 }
 

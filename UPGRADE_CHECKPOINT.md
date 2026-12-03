@@ -38,3 +38,18 @@ Prior custom-domain tests resolved telefon28mobile.az to 10.10.10.10 locally; re
 - Remaining major features unchanged: managed dynamic hero, Trade-in valuations/calculator/snapshots, credit configuration/calculators, integration/regressions, production migrations, main merge/push/deployment.
 - Isolated migration runner is .vercel/test-upgrade.mjs (ignored, uses existing temporary PGlite installation); migrate it into durable test infrastructure before final handover if desired. No production rows or accounts changed.
 - Final build after cleanup retry addition: PASS.
+
+## Final repair continuation — 2026-12-03
+Authoritative brief: attachment 87b7611d-2ebe-4f9c-9947-a07dd18c302b. This supersedes earlier incomplete-state notes.
+- Implemented managed hero, product-editor membership toggle, independent trade valuations, server-validated snapshots, configured credit terms/calculators, shared localized admin sidebar and compact controls. Campaign upload preview and credit terms table polished.
+- Fixed inherited full-width checkbox styles, horizontal sidebar layout inheritance, oversized welcome heading, dark-logo contrast, duplicate trade-in headings, and touch-cancel autoplay cleanup.
+- Local Supabase migrations through 202612030006 applied without reset. Production migrations remain UNAPPLIED (last verified remote through 202611160001).
+- Real local Auth/Storage integration passed: campaign creation/replacement/cleanup, unauthorized writes rejected, product hero idempotency and preserved ordering, real product-editor toggle, valuation/credit creation, duplicate prevention, trade-in server snapshot, referenced valuation deletion rejected, exact-fixture cleanup.
+- Five focused tests passed: discounts, campaigns/Baku scheduling, calculator math, hero eligibility, all migrations/RLS/import atomic rollback/snapshot validation via isolated PostgreSQL.
+- Browser hero 0/1/2/3/5 states passed across AZ/RU/EN and widths 360/390/768/1280/1440. Expanded browser suite (autoplay, calculators, themes/screenshots) running; final outcome not yet recorded.
+- Reviewed .vercel/qa-admin-credit.png and hero screenshot; corrected visual defects and reran screenshots. Complete screenshot review and legacy owner regression still pending.
+- Build passed with local Supabase. Lint rerun pending; final fixture-free production build/typecheck required. No upgrade push, merge or production deployment yet.
+- Next: finish expanded browser tests, review screenshot matrix, run complete local owner regression, audit/retest remaining failures, then safe migration/release prerequisites. Temporary QA route is created/removed by scripts/test-upgrade-ui.mjs; never ship a fixture build.
+
+## Latest owner feedback implementation — 2026-12-03
+Authoritative attachment d3533680-68c5-4f4d-b30b-d5f01a81acf7. Added root-stable theme provider (removed locale/admin nested providers), properly sized switches, route invalidation on hero saves, visibility/focus refresh, explicit hero fetch failure, 3-second independent campaign carousel with pause/navigation/swipe, artwork-only mode inferred from empty description/CTA, price/action/empty-state refinements. Approved LEGAL_CONTENT_REVIEW.md all three languages and contact; public legal content implemented. Production migration history rechecked: six 20261203 migrations still pending. No production writes. Latest build passed; final owner/browser tests in progress. Do not release until new campaign/locale checks and full regression pass.

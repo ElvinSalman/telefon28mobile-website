@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { simpleColumns } from "../lib/simple-import";
 import { productOptions } from "../lib/product-options";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -377,7 +377,7 @@ test("one-step creation, new inline brand, two photos, reorder, responsive edito
     ).toBe(true);
   }
   await page.setViewportSize({width:390,height:844});await page.screenshot({path:'.vercel/admin-mobile-repair.png',fullPage:true});
-  await page.getByRole('button',{name:'Görünüşü dəyiş'}).click();await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:'.vercel/admin-desktop-repair.png',fullPage:true});  for (const locale of ["az", "ru", "en"]) {
+  await page.getByRole('button',{name:'Görünüş'}).click();await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:'.vercel/admin-desktop-repair.png',fullPage:true});  for (const locale of ["az", "ru", "en"]) {
     await page.goto("/" + locale + "/products/" + itemSlug);
     await expect(page.getByRole("heading",{level:1})).toHaveText("iPhone QA " + run);
     await expect(
@@ -830,6 +830,7 @@ test("trade-in actual counts, status, quote, admin password change and logout", 
   expect(
     (await sdk(secret).auth.admin.updateUserById(uid, { password })).error,
   ).toBeNull();
+  await page.locator(".adminAccount:visible summary").click();
   await page.getByRole("button", { name: "Çıxış" }).click();
   await expect(page).toHaveURL(/admin\/login/);
 });
@@ -930,4 +931,33 @@ test('catalog ordering acceptance',async({page,request})=>{
  const ordered=(await db.from('products').select('*').in('id',items.map(x=>x.id)).order('catalog_position')).data!;expect(ordered.map(x=>x.id)).toEqual([items[2].id,items[0].id,items[1].id]);
  await db.from('products').update({price:99}).eq('id',items[2].id);expect((await db.from('products').select('catalog_position').eq('id',items[2].id).single()).data?.catalog_position).toBe(ordered[0].catalog_position);
  for(const locale of ['az','ru','en']){await page.goto('/'+locale+'/catalog?q='+prefix);await expect(page.locator('article.card').first()).toContainText(prefix+' 3');await page.goto('/'+locale+'/stores');await expect(page.getByRole('heading',{name:'Telefon28Mobile',exact:true})).toBeVisible();await page.goto('/'+locale+'/services');await expect(page.getByRole('heading',{name:'Telefon28Mobile',exact:true})).toBeVisible();await expect(page.locator('.progress')).toHaveCount(0);}
+});
+
+test('upgrade real local Auth Storage and admin workflows',async({page,request})=>{
+ test.skip(!local);const throttle=createHmac('sha256',secret).update('trade:local:'+new Date().toISOString().slice(0,10)).digest('hex');command("delete from shop_private.throttles where bucket='"+throttle+"'");await login(page);const db=await auth();
+ const b=await db.rpc('shop_resolve_brand',{brand_name:prefix,preferred_slug:prefix});expect(b.error).toBeNull();fixtureBrands.add(b.data);
+ const p=await db.from('products').insert({slug:prefix,name:prefix,brand_id:b.data,category_id:'phone',price:1200,compare_at_price:1500,status:'published'}).select('*').single();expect(p.error).toBeNull();fixtureIds.add(p.data!.id);const pid=p.data!.id;
+ const post=(route:string,data:unknown)=>page.request.post('/api/admin/'+route,{headers:{origin},data});
+ const blank={az:'',ru:'',en:''};const content={title:{...blank,az:prefix},description:blank,cta:blank,destination:'/catalog',active:true,starts_at:null,ends_at:null,sort_order:0};
+ let campaign='',hero='',valuation='',credit='';
+ try{
+  for(const route of ['campaigns','hero','calculators'])expect((await request.post('/api/admin/'+route,{headers:{origin},data:content})).status()).toBe(403);
+  const r=await post('campaigns',content);expect(r.status()).toBe(200);campaign=(await r.json()).campaign.id;
+  const upload=async(route:string,id:string)=>page.request.post('/api/admin/'+route,{headers:{origin},multipart:{id,file:{name:'qa.webp',mimeType:'image/webp',buffer:fs.readFileSync('public/catalog/49076729.webp')}}});
+  expect((await upload('campaigns',campaign)).status()).toBe(200);const old=(await db.from('campaigns').select('image_path').eq('id',campaign).single()).data!.image_path;expect((await upload('campaigns',campaign)).status()).toBe(200);const listed=await db.storage.from('campaign-images').list(campaign);expect(listed.data?.some(x=>campaign+'/'+x.name===old)).toBe(false);
+  expect((await post('hero',{op:'product-toggle',product:pid,enabled:true})).status()).toBe(200);expect((await post('hero',{op:'product-toggle',product:pid,enabled:true})).status()).toBe(200);const hs=await db.from('hero_slides').select('*').eq('product_id',pid);expect(hs.data).toHaveLength(1);hero=hs.data![0].id;
+  expect((await post('hero',{...content,id:hero,product_id:pid,sort_order:7})).status()).toBe(200);await post('hero',{op:'product-toggle',product:pid,enabled:false});expect((await sdk(pub).from('hero_slides').select('id').eq('id',hero)).data).toHaveLength(0);await post('hero',{op:'product-toggle',product:pid,enabled:true});expect((await db.from('hero_slides').select('sort_order').eq('id',hero).single()).data?.sort_order).toBe(7);
+  expect((await upload('hero',hero)).status()).toBe(200);
+  expect((await post('calculators',{kind:'valuation',record:{brand:prefix,model:'QA phone',storage:'256 GB',value:1000,active:true}})).status()).toBe(200);valuation=(await db.from('trade_valuations').select('id').eq('brand',prefix).single()).data!.id;
+  expect((await post('calculators',{kind:'valuation',record:{brand:prefix,model:'QA phone',storage:'256 GB',value:1000,active:true}})).status()).toBe(409);
+  expect((await post('calculators',{kind:'credit',record:{months:119,surcharge:25,minimum:0,maximum:null,conditions:blank,active:true}})).status()).toBe(200);credit=(await db.from('credit_terms').select('id').eq('months',119).single()).data!.id;
+  const trade=await page.request.post('/api/trade-in',{headers:{origin},data:{name:prefix+'-upgrade',phone:'+994555555555',model:'spoof',storage:'spoof',condition:'good',notes:'QA',consent:true,website:'',valuation_id:valuation,new_product_id:pid}});expect(trade.status()).toBe(201);const snap=(await db.from('trade_in_requests').select('estimate').eq('name',prefix+'-upgrade').single()).data!.estimate;expect(snap.valuation).toBe(1000);expect(snap.new_price).toBe(1200);expect(snap.difference).toBe(200);
+  expect((await post('calculators',{op:'delete',kind:'valuation',id:valuation})).status()).toBe(409);
+  for(const route of ['hero','campaigns','valuations','credit']){await page.goto('/admin/'+route);await expect(page.locator('.adminSidebar:visible')).toBeVisible();await expect(page.getByText('Information is temporarily unavailable')).toHaveCount(0);await expect(page.locator('.adminContent:visible')).not.toContainText('Yüklənir...');await page.screenshot({path:'.vercel/qa-admin-'+route+'.png',fullPage:true});}
+  await page.goto('/admin/products?edit='+prefix);await expect(page.locator('.heroProductToggle:visible input')).toBeChecked();await page.locator('.heroProductToggle:visible input').click();await expect(page.locator('.heroProductToggle:visible input')).not.toBeChecked();
+  await page.goto('/en');await page.screenshot({path:'.vercel/qa-home.png',fullPage:false});
+ }finally{
+  command(`delete from public.trade_in_requests where name='${prefix}-upgrade'`);
+  for(const [route,id,kind] of [['campaigns',campaign,''],['hero',hero,''],['calculators',valuation,'valuation'],['calculators',credit,'credit']])if(id)await post(route,{op:'delete',id,...(kind?{kind}:{})});
+ }
 });

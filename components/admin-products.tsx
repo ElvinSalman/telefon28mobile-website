@@ -1,4 +1,6 @@
 "use client";
+import {ProductHeroToggle} from "./product-hero-toggle";
+import {translate} from "@/lib/i18n";
 import { cleanOption, productOptions } from "@/lib/product-options";
 import {adminDate} from "@/lib/admin-date";
 import { useEffect, useRef, useState } from "react";
@@ -342,6 +344,7 @@ function ProductEditor({
     [error, setError] = useState<AdminFailure | null>(null);
   const [cleanupPending, setCleanupPending] = useState(false);
   const [hasSaved, setHasSaved] = useState(!!product);
+  const [heroProductId,setHeroProductId]=useState(product?.id||"");
   const saved = useRef(
       product
         ? { id: product.id, slug: product.slug, updated_at: product.updated_at }
@@ -539,6 +542,7 @@ function ProductEditor({
         record: { ...record, status: withPhotos ? "draft" : desired },
       });
       saved.current = result.product;
+      setHeroProductId(result.product.id);
       setHasSaved(true);
       update("slug", result.product.slug);
       if (withPhotos) {
@@ -613,13 +617,14 @@ function ProductEditor({
           </button>
         </div>
       )}
+      {heroProductId && <ProductHeroToggle key={heroProductId} id={heroProductId}/>}
       <form onSubmit={submit}>
         <fieldset disabled={busy}>
           <legend>1 · Məhsul məlumatları</legend>
           <div className="editorGrid">
             {field("name", "Ad və model", { required: true })}
             {field("price", "Qiymət (AZN)", { required: true })}
-            {field("compare_at_price", "Əvvəlki qiymət (AZN, istəyə bağlı)")}
+            {field("compare_at_price", translate("az","previousPriceAdmin"))}
             {Number(model.compare_at_price) > Number(model.price) && Number(model.price) >= 0 && <small>−{Math.round((1 - Number(model.price) / Number(model.compare_at_price)) * 100)}%</small>}
             <label>
               Brend
@@ -866,8 +871,8 @@ function ProductEditor({
               onChange={(e) => update("featured", e.target.checked)}
             />
             <span>
-              Ana səhifədə seçilmiş məhsullar arasında göstər
-              <small>Seçilmiş məhsullar ana səhifədə önə çıxır.</small>
+              Seçilmiş məhsullar
+              <small>Məhsulu ana səhifədə seçilmiş məhsullar bölməsində göstər.</small>
             </span>
           </label>
           <label>

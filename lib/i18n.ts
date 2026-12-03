@@ -1,6 +1,48 @@
 export const locales = ["az", "ru", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const copy = {
+ estimateChanged:["Seçim və ya qiymət dəyişib. Məlumatları yeniləyib yenidən seçin.","Выбор или цена изменились. Обновите данные и выберите снова.","The selection or price changed. Refresh and select again."],
+ creditSearch:["Müddət və şərt axtar","Поиск срока и условий","Search terms and periods"],valuationSearch:["Brend, model və yaddaş axtar","Поиск бренда, модели и памяти","Search brand, model and storage"],
+
+ autoplayPause:["Avtomatik keçidi dayandır","Остановить автопрокрутку","Pause autoplay"],autoplayPlay:["Avtomatik keçidi başlat","Включить автопрокрутку","Resume autoplay"],tradeHeadline:["Telefonunu yenisi ilə dəyiş","Обменяйте телефон на новый","Trade your phone for something new"],tradeSubtitle:["Köhnə telefonunun təxmini dəyərini öyrən və yeni telefon üçün nə qədər əlavə ödəniş edəcəyini hesabla.","Узнайте примерную стоимость старого телефона и рассчитайте доплату за новый.","Discover your phone’s estimated value and calculate the difference for your next device."],
+ manualTrade:["Fərdi qiymətləndirmə istə","Запросить оценку","Request a personal quotation"],manualTradeHelp:["Modeliniz siyahıda yoxdursa, məlumatları göndərin. Mağaza sizinlə əlaqə saxlayacaq.","Если модели нет в списке, отправьте её данные. Магазин свяжется с вами.","If your model isn’t listed, send its details and the store will contact you."],
+ tradeNoValues:["Telefonunuz üçün fərdi təklif","Индивидуальная оценка телефона","A personal offer for your phone"],creditNoTerms:["Kredit şərtlərini dəqiqləşdirək","Уточним условия рассрочки","Let’s confirm your financing options"],creditEmptyHelp:["Mövcud şərtlər barədə mağazadan məlumat alın. Burada təsdiqlənməmiş faiz göstərilmir.","Уточните актуальные условия в магазине. Неподтверждённые ставки не отображаются.","Contact the store for current terms. Unconfirmed rates are not displayed."],serviceUnavailable:["Məlumat müvəqqəti yüklənmədi","Данные временно недоступны","Information is temporarily unavailable"],
+
+ heroManagerHelp:["Məhsul seçin və ya öz bannerinizi əlavə edin. Sıra nömrəsi slaydların ardıcıllığını müəyyən edir.","Выберите товар или добавьте баннер. Номер позиции определяет порядок слайдов.","Choose a product or add a banner. Position controls the slide order."],heroAdvanced:["Əlavə mətn və şəkil parametrləri","Дополнительные тексты и изображение","Optional text and image settings"],heroWelcomeServices:["Smartfonlar · Elektronika · Trade-in","Смартфоны · Электроника · Trade-in","Smartphones · Electronics · Trade-in"],
+
+ heroProductToggle:["Ana səhifə slayderində göstər","Показывать в главном слайдере","Show in homepage slider"],heroToggleHelp:["Bu dəyişiklik dərhal saxlanılır. Slaydın mətnləri və sırası qorunur.","Изменение сохраняется сразу. Тексты и порядок слайда сохраняются.","This saves immediately and preserves slide text and order."],
+
+ adminManage:["İdarəetmə","Управление","Management"],adminMarketing:["Marketinq","Маркетинг","Marketing"],adminServices:["Xidmətlər","Услуги","Services"],adminOther:["Digər","Другое","Other"],
+ adminOverview:["İcmal","Обзор","Overview"],adminProducts:["Məhsullar","Товары","Products"],adminCategories:["Kateqoriyalar / Brendlər","Категории / Бренды","Categories / Brands"],adminImport:["İdxal","Импорт","Import"],adminRequests:["Trade-in müraciətləri","Заявки Trade-in","Trade-in requests"],adminValuations:["Trade-in qiymətləri","Оценки Trade-in","Trade-in valuations"],adminAnalytics:["Analitika","Аналитика","Analytics"],adminSettings:["Ayarlar","Настройки","Settings"],adminNavigation:["İdarəetmə menyusu","Меню управления","Admin navigation"],adminWebsite:["Sayta bax","Открыть сайт","View website"],adminAccount:["Hesab","Аккаунт","Account"],adminPassword:["Şifrəni dəyiş","Изменить пароль","Change password"],adminLogout:["Çıxış","Выйти","Sign out"],
+
+ heroEmpty: ["Slayd yoxdur. Ana səhifədə qarşılama bölməsi görünəcək.","Нет слайдов. На главной будет приветственный раздел.","No slides. The homepage will show the welcome section."],
+ heroDeleteConfirm: ["Slayd həmişəlik silinsin?","Удалить слайд навсегда?","Permanently delete this slide?"],
+ heroImage: ["Slayd şəkli (istəyə bağlı)","Изображение слайда (необязательно)","Slide image (optional)"],
+ previousPriceAdmin: ["Əvvəlki qiymət (AZN, istəyə bağlı)","Прежняя цена (AZN, необязательно)","Previous price (AZN, optional)"],
+ credit: ["Kredit hesabla","Кредитный калькулятор","Credit calculator"],
+ valuation: ["Təxmini qiymət","Оценочная стоимость","Estimated value"],
+ months: ["Ay","Месяцев","Months"],surcharge: ["Ümumi əlavə faiz","Общая наценка","Total surcharge"],
+ creditMinimum: ["Minimum məbləğ","Минимальная сумма","Minimum amount"],creditMaximum: ["Maksimum məbləğ (istəyə bağlı)","Максимальная сумма (необязательно)","Maximum amount (optional)"],
+ creditConditions: ["Kredit şərtləri","Условия кредита","Credit conditions"],
+ configNotice: ["Yalnız mağazanın təsdiqlədiyi qiymət və şərtləri daxil edin.","Указывайте только подтверждённые магазином цены и условия.","Enter only prices and terms approved by the store."],
+ configAdd: ["Əlavə et","Добавить","Add"],configError: ["Saxlanmadı. Təkrar qeydi, dəyərləri və əlaqəli sorğuları yoxlayın; istifadə olunan qiymətləndirməni deaktiv edin.","Не сохранено. Проверьте дубликаты, значения и связанные заявки; используемую оценку отключите.","Not saved. Check duplicates, values and linked requests; deactivate valuations already in use."],
+ configDelete: ["Bu qeyd həmişəlik silinsin?","Удалить эту запись навсегда?","Permanently delete this record?"],
+ configEmpty: ["Şərtlər hələ əlavə edilməyib. Dəqiq təklif üçün bizimlə əlaqə saxlayın.","Условия ещё не добавлены. Свяжитесь с нами для уточнения.","Terms are not configured yet. Contact us for a confirmed offer."],
+ configLoading: ["Yüklənir…","Загрузка…","Loading…"],choose: ["Seçin","Выберите","Choose"],
+ oldPhone: ["Köhnə telefonunuz","Ваш старый телефон","Your current phone"],newPhone: ["Yeni telefon","Новый телефон","New phone"],
+ upTo: ["Ən çox","До","Up to"],estimateSummary: ["Təxmini hesablamanız","Предварительный расчёт","Your estimate"],
+ additionalPayment: ["Təxmini minimum əlavə ödəniş","Минимальная ориентировочная доплата","Estimated minimum additional payment"],
+ tradeEstimateNotice: ["Bu, ilkin maksimum qiymətləndirmədir. Yekun məbləğ cihazın vəziyyətinə və mağazada yoxlanışa əsasən müəyyən olunur.","Это предварительная максимальная оценка. Итоговая сумма зависит от состояния и осмотра устройства в магазине.","This is a preliminary maximum valuation. The final amount depends on device condition and inspection in store."],
+ noRefund: ["Dəyişmə şərtləri mağaza ilə təsdiqlənməlidir. Nağd geri ödəniş vəd edilmir.","Условия обмена нужно подтвердить в магазине. Возврат разницы наличными не гарантируется.","Exchange conditions must be confirmed by the store. No cash refund is promised."],
+ monthlyPayment: ["Təxmini aylıq ödəniş","Ориентировочный ежемесячный платёж","Estimated monthly payment"],totalRepayment: ["Ümumi ödəniş","Общая сумма выплат","Total repayment"],
+ creditDisclaimer: ["Hesablama ümumi əlavə faizə əsaslanır, illik faiz və ya APR deyil. Bank tərəfindən təsdiqlənmiş kredit təklifi deyil; şərtləri mağaza ilə dəqiqləşdirin.","Расчёт использует общую наценку, а не годовую ставку или APR. Это не одобренное банком предложение; уточните условия в магазине.","This uses a fixed total surcharge, not annual interest or APR. It is not a bank-approved offer; confirm terms with the store."],
+ roundingNotice: ["Yuvarlaqlaşdırmaya görə son ödəniş fərqlənə bilər.","Последний платёж может отличаться из-за округления.","The final instalment may differ due to rounding."],
+ creditInvalid: ["Etibarlı qiymət və uyğun müddət seçin; məbləğ hədləri tətbiq oluna bilər.","Укажите корректную цену и подходящий срок; возможны ограничения суммы.","Enter a valid price and eligible term; amount limits may apply."],
+ heroManager: ["Ana səhifə slayderi","Главный слайдер","Homepage slider"],
+ heroAdd: ["Slayd əlavə et","Добавить слайд","Add slide"],
+ heroProduct: ["Məhsul","Товар","Product"],
+ heroCustom: ["Xüsusi banner","Промобаннер","Custom banner"],
+ heroWelcome: ["Texnologiya seçiminiz buradan başlayır. Bakıda telefonlar, elektronika və sizə uyğun xidmət.","Ваш выбор технологий начинается здесь. Смартфоны, электроника и помощь с выбором в Баку.","Your next technology starts here. Phones, electronics and personal service in Baku."],
  campaignCleanup: ["Şəkil təmizlənməsini təkrar et","Повторить очистку изображений","Retry image cleanup"],
  campaigns: ["Kampaniyalar","Акции","Campaigns"],
  campaignAdd: ["Yeni kampaniya","Добавить акцию","Add campaign"],

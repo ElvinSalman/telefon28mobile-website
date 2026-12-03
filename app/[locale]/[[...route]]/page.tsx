@@ -1,3 +1,4 @@
+import {CreditCalculator,TradeCalculator} from "@/components/calculators";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -6,7 +7,7 @@ import { Catalog } from "@/components/catalog";
 import { Detail } from "@/components/products";
 import { Shopping, Info } from "@/components/pages";
 import { loadShop } from "@/lib/catalog-data";
-import { Stores, Trade } from "@/components/owner-public";
+import { Stores } from "@/components/owner-public";
 import { redirect } from "next/navigation";
 import { translate, locales, type Locale, type Key } from "@/lib/i18n";
 import { origin } from "@/lib/config";
@@ -89,7 +90,8 @@ export default async function Page({ params }: { params: Params }) {
   if (route.length === 1 && page === "admin") redirect("/admin");
   if (route.length === 1 && ["stores", "contact"].includes(page))
     return <Stores />;
-  if (route.length === 1 && page === "trade-in") return <Trade />;
+  if (route.length === 1 && page === "trade-in") return <TradeCalculator />;
+  if (route.length === 1 && page === "credit") return <Suspense><CreditCalculator /></Suspense>;
   if (page === "products" && route.length === 2) {
     const p = products.find((x) => x.slug === slug);
     if (!p) notFound();
