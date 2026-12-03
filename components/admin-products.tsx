@@ -25,6 +25,7 @@ type Pending = {
 type Model = {
   name: string;
   price: string;
+  compare_at_price: string;
   brand: string;
   category_id: string;
   storage: string;
@@ -41,6 +42,7 @@ type Model = {
 const blank: Model = {
   name: "",
   price: "",
+  compare_at_price: "",
   brand: "",
   category_id: "",
   storage: "",
@@ -313,6 +315,7 @@ function ProductEditor({
       ? {
           name: product.name,
           price: String(product.price),
+          compare_at_price: product.compare_at_price == null ? "" : String(product.compare_at_price),
           brand:
             data.brands.find((b) => b.slug === product.brand_id)?.name || "",
           category_id: product.category_id,
@@ -489,6 +492,7 @@ function ProductEditor({
           ),
         name: model.name,
         price: Number(model.price.replace(",", ".")),
+        compare_at_price: model.compare_at_price.trim() ? Number(model.compare_at_price.replace(",", ".")) : null,
         brand_id: brand?.slug || slugify(model.brand) || "brend",
         category_id: model.category_id,
         storage: cleanOption(model.storage),
@@ -615,6 +619,8 @@ function ProductEditor({
           <div className="editorGrid">
             {field("name", "Ad və model", { required: true })}
             {field("price", "Qiymət (AZN)", { required: true })}
+            {field("compare_at_price", "Əvvəlki qiymət (AZN, istəyə bağlı)")}
+            {Number(model.compare_at_price) > Number(model.price) && Number(model.price) >= 0 && <small>−{Math.round((1 - Number(model.price) / Number(model.compare_at_price)) * 100)}%</small>}
             <label>
               Brend
               <input

@@ -19,6 +19,7 @@ export const productInput = z.object({
   brand_id: slug,
   category_id: slug,
   price: z.number().min(0).max(9999999999).multipleOf(0.01),
+  compare_at_price: z.number().positive().max(9999999999).multipleOf(0.01).nullable().optional(),
   featured: z.boolean().default(false),
   source_url: z.string().url().startsWith("https://").nullable().default(null),
   storage: z.string().max(80).default(""),
@@ -33,7 +34,7 @@ export const productInput = z.object({
     .default({}),
   specifications: z.record(z.string().max(80), z.string().max(300)).default({}),
   status: z.enum(["draft", "published", "archived"]).default("draft"),
-});
+}).refine(p => p.compare_at_price == null || p.compare_at_price > p.price, {path:["compare_at_price"],message:"Previous price must exceed selling price"});
 export const tradeSchema = z.object({
   name: z.string().trim().min(2).max(100),
   phone: z

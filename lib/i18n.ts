@@ -1,6 +1,9 @@
 export const locales = ["az", "ru", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const copy = {
+ previousPrice: ["Əvvəlki qiymət", "Прежняя цена", "Previous price"],
+ sellingPrice: ["Satış qiyməti", "Текущая цена", "Current price"],
+ discountOnly: ["Yalnız endirimli", "Только со скидкой", "Discounted only"],
   carousel: ["Şəkil karuseli", "Карусель изображений", "Image carousel"],
   openImage: ["Şəkli böyük aç", "Открыть изображение", "Open larger image"],
   zoomOut: ["Kiçilt", "Уменьшить", "Zoom out"],

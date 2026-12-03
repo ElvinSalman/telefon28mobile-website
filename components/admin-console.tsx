@@ -14,6 +14,7 @@ export type Row = {
   name: string;
   status: string;
   price: number;
+  compare_at_price?: number | null;
   brand_id: string;
   category_id: string;
   color: string;

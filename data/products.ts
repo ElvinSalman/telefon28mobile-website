@@ -4,6 +4,7 @@ export interface Product {
   brand: string;
   category: string;
   price: number;
+  compareAtPrice?: number | null;
   featured?: boolean;
   storage: string;
   color: string;

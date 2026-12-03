@@ -1,4 +1,5 @@
 "use client";
+import { ProductPrice } from "./product-price";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
@@ -97,6 +98,7 @@ export function Home() {
                     .join(" · ")
                 : t("serviceText")}
             </motion.p>
+            {hero && <ProductPrice product={hero} />}
             <div className="heroButtons">
               <Link
                 className="button primary"

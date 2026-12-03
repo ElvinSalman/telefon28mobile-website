@@ -1,4 +1,5 @@
 "use client";
+import { ProductPrice } from "./product-price";
 import { ProductGallery } from "./product-gallery";
 import { useInventory } from "./inventory";
 import { useState } from "react";
@@ -15,7 +16,7 @@ import {
 } from "lucide-react";
 import { type Product } from "@/data/products";
 import { artFor } from "@/lib/art";
-import { useText, money } from "./hooks";
+import { useText } from "./hooks";
 import { useNotice } from "./shell";
 import { useShop } from "@/lib/store";
 import { OrderButton } from "./order-button";
@@ -120,7 +121,7 @@ export function Card({ p, i = 0 }: { p: Product; i?: number }) {
         </Link>
         <p>{[p.storage, p.color].filter(Boolean).join(" · ") || p.brand}</p>
         <div className="row">
-          <strong>{money(p.price)}</strong>
+          <ProductPrice product={p} />
           <Actions p={p} compact />
         </div>
       </div>
@@ -129,7 +130,7 @@ export function Card({ p, i = 0 }: { p: Product; i?: number }) {
         <p>
           {p.storage} {p.color}
         </p>
-        <h3>{money(p.price)}</h3>
+        <h3><ProductPrice product={p} /></h3>
         <p>{t("priceNote")}</p>
         <Actions p={p} />
         <Link
@@ -168,7 +169,7 @@ export function Detail({ p }: { p: Product }) {
           <h1>{p.name}</h1>
           <p>{p.description?.[locale] || p.description?.az}</p>
           <p>{[p.storage, p.color].filter(Boolean).join(" · ")}</p>
-          <h2>{money(p.price)}</h2>
+          <h2><ProductPrice product={p} /></h2>
           <small>{t("priceNote")}</small>
           <Actions p={p} />
           <div className="productContactActions">

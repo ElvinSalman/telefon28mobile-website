@@ -1,4 +1,5 @@
 "use client";
+import { ProductPrice } from "./product-price";
 
 import Link from "next/link";
 
@@ -96,7 +97,7 @@ export function Shopping({ page }: { page: "wishlist" | "cart" | "checkout" }) {
                     <small>× {cart[p.slug]}</small>
                   )}
                 </div>
-                <b>{money(p.price * cart[p.slug])}</b>
+                <div><ProductPrice product={p} /><b>{money(p.price * cart[p.slug])}</b></div>
               </div>
             ))}
           </section>

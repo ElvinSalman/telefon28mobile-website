@@ -43,6 +43,7 @@ export const loadShop = cache(async () => {
         category: r.category_id,
         brand: r.brands?.name || "",
         price: Number(r.price),
+        compareAtPrice: r.compare_at_price == null ? null : Number(r.compare_at_price),
         featured: r.featured,
         storage: r.storage,
         color: r.color,

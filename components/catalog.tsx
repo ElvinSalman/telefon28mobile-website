@@ -30,6 +30,7 @@ export function Catalog() {
       (["category", "brand", "color", "storage"] as const).every(
         (k) => !get(k) || p[k] === get(k),
       ) &&
+      (!get("discount") || (p.compareAtPrice != null && p.compareAtPrice > p.price)) &&
       p.price >= Number(get("min") || 0) &&
       p.price <= Number(get("max") || Infinity),
   );
@@ -41,6 +42,7 @@ export function Catalog() {
   const page = Math.max(1, Math.min(Number(get("page")) || 1, pages));
   const filters = (
     <div className="filterFields">
+      <label><input type="checkbox" checked={get("discount") === "1"} onChange={e=>update("discount",e.target.checked ? "1" : "")} />{t("discountOnly")}</label>
       {(["category", "brand", "storage", "color"] as const).map((k) => (
         <label key={k}>
           {t(k === "category" ? "categories" : k)}

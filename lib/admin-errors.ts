@@ -14,6 +14,7 @@ export function validationError(error: z.ZodError) {
   const labels: Record<string, string> = {
     name: "Məhsulun adı",
     price: "Qiymət",
+    compare_at_price: "Əvvəlki qiymət satış qiymətindən böyük olmalıdır",
     slug: "Slug",
     source_url: "Mənbə keçidi",
     brand_id: "Brend",
