@@ -53,3 +53,15 @@ Authoritative brief: attachment 87b7611d-2ebe-4f9c-9947-a07dd18c302b. This super
 
 ## Latest owner feedback implementation — 2026-12-03
 Authoritative attachment d3533680-68c5-4f4d-b30b-d5f01a81acf7. Added root-stable theme provider (removed locale/admin nested providers), properly sized switches, route invalidation on hero saves, visibility/focus refresh, explicit hero fetch failure, 3-second independent campaign carousel with pause/navigation/swipe, artwork-only mode inferred from empty description/CTA, price/action/empty-state refinements. Approved LEGAL_CONTENT_REVIEW.md all three languages and contact; public legal content implemented. Production migration history rechecked: six 20261203 migrations still pending. No production writes. Latest build passed; final owner/browser tests in progress. Do not release until new campaign/locale checks and full regression pass.
+
+## Release candidate checks — 2026-12-03
+- Local owner suite: 9 passed, 1 production-only test intentionally skipped. Includes real Auth/RLS/Storage, product CRUD/images/import/lifecycle/order, trade-in/analytics/quote/password/logout, new-service integration.
+- Public upgrade browser suite: 6 passed; additional cart/product/catalog visual regression: 1 passed. Development-server locale navigation: 1 passed (existing port 3001 preserved). Five calculation/database tests passed earlier.
+- Final lint, typecheck and fixture-free production-config build: passed. Sandbox-only SWC cache failure resolved by running the same build elevated; no source workaround.
+- Reviewed screenshots include hero zero/multiple states, admin credit table, calculator locale/theme matrix and mobile cart. Campaign timer screenshot captures an animation frame under the test clock; functionality assertions passed.
+- Remote main unchanged at e785276. Production migration dry-run lists only six 202612030001–006 files. No local rows will be copied. Production inventory baseline is in UPGRADE_HANDOVER.md.
+- Migration recovery: additive tables/columns preserve old application compatibility. If application deployment fails, keep the old Vercel deployment active; do not drop new tables or erase new customer records. Functions retain legacy manual trade-in/import inputs. Use a forward correction for schema failures rather than rewriting applied history.
+- Release candidate saved locally; migration application, merge/push and deployment follow only after these checks.
+
+## Production migration verification
+All six migrations 202612030001–006 applied and confirmed in remote history on 2026-12-03. CLI emitted a nonfatal pg-delta catalog-cache certificate-file warning after SQL application; explicit migration-history and inventory queries passed. All recorded counts and the WhatsApp setting exactly match the pre-migration baseline. No local test content copied. Deployment remains next.

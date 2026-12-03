@@ -32,6 +32,11 @@ test('campaign three-second autoplay and accessible controls',async({page})=>{
 });
 test('locale navigation preserves theme without script or hydration errors',async({page})=>{
  const errors:string[]=[];page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>localStorage.setItem('theme','light'));
- for(const route of ['/catalog','/credit','/trade-in','']){await page.goto('/az'+route);for(const lang of ['ru','en','az']){await page.locator('header button').filter({has:page.locator('svg.lucide-globe')}).count();await page.locator('header button').filter({hasText:/^(AZ|RU|EN)$/}).click();await page.locator('.menuList button').filter({hasText:lang==='ru'?'Русский':lang==='en'?'English':'Azərbaycanca'}).click();await expect(page).toHaveURL(new RegExp('/'+lang+route));await expect(page.locator('html')).toHaveClass(/light/);}}
+ for(const route of ['/catalog','/credit','/trade-in','']){await page.goto('/az'+route);for(const lang of ['ru','en','az']){await page.locator('header button.lang:visible').click();await page.locator('.menuList button').filter({hasText:lang==='ru'?'Русский':lang==='en'?'English':'Azərbaycanca'}).click();await expect(page).toHaveURL(new RegExp('/'+lang+route));await expect(page.locator('html')).toHaveClass(/light/);}}
  expect(errors.filter(x=>/script tag|hydrat|React/i.test(x))).toEqual([]);
+});
+
+test('discounted cart and product actions visual regression',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('telefon28-shopping-v1',JSON.stringify({state:{cart:{'qa-0':2,'qa-1':1},favorites:['qa-0']},version:0})));
+ for(const theme of ['light','dark'])for(const width of [390,1440]){await page.addInitScript(t=>localStorage.setItem('theme',t),theme);await page.setViewportSize({width,height:900});for(const mode of ['detail','cart','catalog']){await page.goto('/en/qa-upgrade?mode='+mode);await expect(page.getByRole('heading',{level:1})).toBeVisible();await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);if(mode==='cart'){await expect(page.locator('.cartSubtotal:visible').first()).toContainText('5 000');}if(mode==='detail')await expect(page.locator('.productCreditAction:visible')).toHaveAttribute('href','/en/credit?product=qa-0');await page.screenshot({path:'.vercel/qa-'+mode+'-'+theme+'-'+width+'.png',fullPage:true});}}
 });
