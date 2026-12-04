@@ -961,3 +961,16 @@ test('upgrade real local Auth Storage and admin workflows',async({page,request})
   for(const [route,id,kind] of [['campaigns',campaign,''],['hero',hero,''],['calculators',valuation,'valuation'],['calculators',credit,'credit']])if(id)await post(route,{op:'delete',id,...(kind?{kind}:{})});
  }
 });
+
+test('checkout configuration and authoritative quote integration',async({page,request})=>{
+ test.skip(!local);await login(page);const db=await auth();const original=(await db.from('site_settings').select('checkout').eq('id',1).single()).data!.checkout;
+ const b=await db.rpc('shop_resolve_brand',{brand_name:prefix,preferred_slug:prefix});fixtureBrands.add(b.data);const row=await db.from('products').insert({name:prefix,slug:prefix,brand_id:b.data,category_id:'phone',price:246,compare_at_price:300,status:'published'}).select('id').single();expect(row.error).toBeNull();fixtureIds.add(row.data!.id);
+ const config={payments:['cash','credit'],fulfillment:['pickup','delivery']};try{
+ expect((await request.post('/api/checkout',{headers:{origin},data:config})).status()).toBe(403);expect((await page.request.post('/api/checkout',{headers:{origin},data:config})).status()).toBe(204);const publicData=await (await request.get('/api/checkout')).json();expect(publicData.config).toEqual(config);
+ const quote=(checkout:unknown,price=246)=>page.request.post('/api/quote',{headers:{origin},data:{locale:'en',lines:[{slug:prefix,qty:2,price}],checkout}});
+ expect((await quote({payment:'cash',fulfillment:'delivery'})).status()).toBe(400);expect((await quote({payment:'card',fulfillment:'delivery',address:'Baku street 10'})).status()).toBe(400);expect((await quote({payment:'cash'},1)).status()).toBe(409);
+ const response=await quote({payment:'credit',fulfillment:'delivery',address:'Baku street 10',comment:'Door 2',branch:publicData.branches[0].id});expect(response.status()).toBe(200);const message=decodeURIComponent((await response.json()).url);expect(message).toContain('492.00');expect(message).toContain('Baku street 10');expect(message).toContain('Delivery cost will be confirmed');expect(message).not.toContain(publicData.branches[0].address);
+ const pickup=await quote({payment:'cash',fulfillment:'pickup',branch:publicData.branches[0].id,address:'STALE'});expect(pickup.status()).toBe(200);expect(decodeURIComponent((await pickup.json()).url)).not.toContain('STALE');
+ await page.goto('/admin/settings');await expect(page.locator('.checkoutOptions:visible')).toBeVisible();await page.locator('.adminLanguage:visible').getByRole('button',{name:'EN',exact:true}).click();await page.getByRole('switch',{name:'Cash',exact:true}).click();await page.locator('.checkoutOptions:visible button[type=submit],.checkoutOptions:visible button.primary').click();await expect.poll(async()=>((await (await request.get('/api/checkout')).json()).config.payments)).not.toContain('cash');await page.screenshot({path:'.vercel/qa-checkout-admin.png',fullPage:true});
+ }finally{expect((await db.from('site_settings').update({checkout:original}).eq('id',1)).error).toBeNull();}
+});

@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { useText } from "./hooks";
 import { track } from "./inventory";
 export function OrderButton({
-  lines,
+  lines, checkout, disabled=false,
 }: {
+  checkout?: import("@/lib/checkout").CheckoutChoice; disabled?:boolean;
   lines: { slug: string; qty: number; price: number }[];
 }) {
   const { locale, t } = useText();
@@ -15,14 +16,14 @@ export function OrderButton({
     <>
       <button
         className="button primary"
-        disabled={state === "busy"}
+        disabled={disabled || state === "busy"}
         onClick={async () => {
           set("busy");
           try {
             const r = await fetch("/api/quote", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ locale, lines }),
+              body: JSON.stringify({ locale, lines, checkout }),
             });
             if (!r.ok) {
               set(r.status === 409 ? "changed" : "failed");

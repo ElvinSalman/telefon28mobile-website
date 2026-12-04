@@ -20,3 +20,12 @@ Local screenshots under .vercel/qa-*.png (intentionally not committed). UPGRADE_
 
 ## Release update
 Application commit 6fc429e is deployed to the existing production project. All six migrations are applied, record preservation checks passed, and custom-domain smoke checks passed. Earlier pending-release notes above are superseded. See FINAL_ACCEPTANCE_REPORT.md for complete results and verified limitations.
+
+## Son müştəri düzəlişləri — 2026-12-04
+- İctimai məhsul qiymətlərində avtomatik endirim faizi göstərilmir. Köhnə/yeni qiymətlər, admin faiz önbaxışı və kredit faizləri qalır. Yüklənmiş reklam şəklində və ya yazılmış kampaniya mətnindəki faiz avtomatik silinmir.
+- Kampaniya yalnız bir dəfə yaradılır: aktiv və tarixə uyğun kampaniyalar həm ana səhifədə, həm Kampaniyalar səhifəsində görünür. Tarixlər Bakı vaxtıdır; dayandırmaq üçün kampaniyanı deaktiv edin.
+- Ayarlar → Ödəniş və çatdırılma: mağazanın təsdiqlədiyi Nağd/Kartla/Kartdan karta/Kredit üsullarını aktiv edin və saxlayın. İlkin vəziyyətdə hamısı bağlıdır.
+- Eyni bölmədə Mağazadan götürmə və Bakı daxili çatdırılma aktivləşdirilir. Filiallar mövcud Filiallar bölməsindən götürülür. Müştəri filialı seçir; çatdırılmada ünvan və istəyə bağlı qeyd yazır.
+- Bu seçimlər ödəniş emal etmir və kredit təsdiqi vermir. WhatsApp sorğusuna əlavə edilir; müştəri mesajı özü göndərir.
+- Çatdırılma qiyməti avtomatik hesablanmır və pulsuz kimi göstərilmir: mağaza ilə dəqiqləşdirilir. Bu buraxılışda ayrıca çatdırılma haqqı ayarı yoxdur.
+- Ünvan/qeyd saytın bazasında saxlanılmır və brauzer yaddaşında yalnız açıq sessiya üçün tutulur. Tam səhifə yenilənəndə yenidən daxil etmək lazımdır.

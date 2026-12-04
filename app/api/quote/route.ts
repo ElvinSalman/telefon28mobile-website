@@ -1,3 +1,4 @@
+import {checkoutChoice,checkoutConfig,checkoutMessage} from "@/lib/checkout";
 import { z } from "zod";
 import { slug } from "@/lib/validation";
 import { body } from "@/lib/ingest";
@@ -5,9 +6,10 @@ import { publicDb } from "@/lib/db";
 import { origin } from "@/lib/config";
 export async function POST(req: Request) {
   try {
-    const { lines, locale } = z
+    const { lines, locale, checkout } = z
       .object({
         locale: z.enum(["az", "ru", "en"]),
+        checkout: checkoutChoice.optional(),
         lines: z
           .array(
             z.object({
@@ -32,7 +34,7 @@ export async function POST(req: Request) {
           lines.map((x) => x.slug),
         )
         .eq("status", "published"),
-      db.from("site_settings").select("whatsapp").eq("id", 1).single(),
+      db.from("site_settings").select("whatsapp,checkout").eq("id", 1).single(),
     ]);
     if (items.error || settings.error)
       return new Response(null, { status: 503 });
@@ -72,9 +74,9 @@ export async function POST(req: Request) {
         (cents / 100).toFixed(2) +
         " ₼",
     );
-    return Response.json(
-      {
-        url:
+
+        if(checkout){const branches=await db.from("store_locations").select("id,name,address").eq("active",true);if(branches.error)return new Response(null,{status:503});messages.push(...checkoutMessage(checkout,checkoutConfig.parse(settings.data.checkout),branches.data,locale));}
+    return Response.json({url:
           "https://wa.me/" +
           settings.data.whatsapp +
           "?text=" +

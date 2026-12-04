@@ -1,4 +1,5 @@
 "use client";
+import {AdminCheckoutSettings} from "./checkout-options";
 import {adminDate} from "@/lib/admin-date";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -426,6 +427,7 @@ export function AdminConsole({
             {button}
           </form>
         ))}
+      {tab === "settings" && <AdminCheckoutSettings/>}
       {tab === "settings" && (
         <form
           className="box"

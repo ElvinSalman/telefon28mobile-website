@@ -18,7 +18,7 @@ import {
   Heart,
 } from "lucide-react";
 import { useInventory } from "./inventory";
-import { OrderButton } from "./order-button";
+import {CheckoutOptions} from "./checkout-options";
 import { useShop } from "@/lib/store";
 import { useText, money } from "./hooks";
 import { Art, Card } from "./products";
@@ -108,20 +108,13 @@ export function Shopping({ page }: { page: "wishlist" | "cart" | "checkout" }) {
               <b>{money(total)}</b>
             </div>
             <p>{t("priceNote")}</p>
-            {page === "cart" ? (
-              <Link className="button primary" href={link("checkout")}>
-                {t("checkout")}
-                <ArrowUpRight size={17} />
-              </Link>
-            ) : (
-              <OrderButton
+            <CheckoutOptions
                 lines={Object.entries(cart).map(([slug, qty]) => ({
                   slug,
                   qty,
                   price: products.find((p) => p.slug === slug)?.price ?? 0,
                 }))}
               />
-            )}
           </div>
         </div>
       )}
