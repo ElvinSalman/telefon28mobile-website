@@ -36,3 +36,26 @@ See UPGRADE_HANDOVER.md for practical Azerbaijani administration instructions an
 
 ## Live production smoke results
 18 public routes (home/catalog/trade-in/credit/privacy/terms across AZ/RU/EN) passed on https://telefon28mobile.az. Admin redirects to login; campaigns/calculators APIs return 200; Vercel alias works; no observed script/hydration/page errors. Three hero slides confirmed. Actual live 5-second autoplay and product-specific credit navigation passed. Custom DNS resolves to public Vercel addresses; the prior 10.10.10.10 blocker is no longer present.
+
+# Final client update — 2026-12-04 (supersedes earlier release details)
+Application release: 7c25180. Merged and pushed to existing main. Vercel production deployment dpl_cCK75XosBpYdffAMDwPdbYgEkEQa / telefon28mobile-website-qxrp3y0gn.vercel.app reached Ready and is assigned to telefon28mobile.az.
+
+## Completed requests
+- Removed automatically generated discount percentages from shared public product pricing. Previous/current prices, discounted-only detection, admin preview and credit percentages remain. Uploaded artwork and administrator-authored text are not rewritten.
+- Promotions root cause: the dedicated route used the legacy static Info placeholder. It now reads the same /api/campaigns records and eligibility rules as the homepage, displays all eligible records, supports localized text/artwork/dates/links and separate loading/error/empty states.
+- Added administrator-controlled Cash, Card payment, Card-to-card transfer and Credit preferences, plus Store pickup and Baku delivery. Defaults are disabled pending commercial confirmation. Existing Settings/branches/RLS reused.
+- Cart and existing checkout route offer enabled methods, active branch selection, delivery address and optional note. Only relevant fields enter WhatsApp messages. Current selling prices and quantities remain server-validated; no fee is invented. Missing configuration preserves ordering with store-confirmation text.
+- Address/comments remain transient browser/server request data, not database records or analytics. No card credentials collected and no messages sent automatically. The owner approved the minimal AZ/RU/EN privacy clarification; existing legal terms otherwise preserved.
+
+## Targeted verification
+Five focused logic tests passed. Local real-Supabase configuration/quote integration passed, including actual admin switch/save, anonymous denial, price-change rejection, required delivery address, disabled methods, stale pickup/delivery-field exclusion and restoring prior local settings. Three browser tests passed: hero five-second timer, campaign three-second timer, and final cart/promotions matrix. Screenshots covered configured cart 360/390/1440 light/dark and Promotions 0/1/2 campaigns in AZ/RU/EN. Lint, explicit typecheck and final fixture-free production build passed. Full prior regression matrix was intentionally not repeated. Enabled payment/delivery workflows were tested locally; production configurations were not changed for testing.
+
+## Production preservation and smoke checks
+New migration 202612040001_checkout_preferences.sql applied and confirmed in remote history. Existing six migrations were not rewritten/reapplied. CLI emitted its nonfatal pg-delta cache warning; explicit verification succeeded. Pre/post records: 155 products, 364 images, 2 admin memberships, 6 requests, 3 branches, 2 campaigns. Both campaigns are eligible and their complete-record digest remained 683c2909b419e95806dc13ed88c5b570. Public WhatsApp unchanged.
+Live browser checks passed on telefon28mobile.az: both campaigns on AZ/RU/EN Promotions, both images decoded (1894×830), catalog/detail badges absent, cart fallback/configuration, five real credit terms with percentages, homepage hero/campaign availability and unauthenticated admin redirect. No observed page errors. No production test records, customer submissions or WhatsApp messages.
+
+## Current commercial configuration and limitations
+Production payment methods: none enabled. Fulfillment: none enabled. Administrator must enable confirmed methods in Ayarlar → Ödəniş və çatdırılma. All three real branches are available when pickup is enabled. Delivery charge is always confirmed by the store; no configurable fee was added. No gateway, courier integration or order-storage subsystem. Address/comment state survives client navigation but not a full reload. No infrastructure/credential blocker remains.
+
+## Screenshot evidence and instructions
+Reviewed screenshots: .vercel/final-cart-light-390.png, final-cart-dark-1440.png, qa-checkout-admin.png, live-promotions-loaded.png, live-final-cart.png; additional locale/width screenshots remain in .vercel and are intentionally ignored by Git. UPGRADE_HANDOVER.md includes concise Azerbaijani instructions for all released features and the new settings. CHECKOUT_PRIVACY_REVIEW.md records explicit owner approval.
