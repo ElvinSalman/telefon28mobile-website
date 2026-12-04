@@ -1,21 +1,95 @@
 "use client";
-import {useEffect,useState,useRef} from 'react';
-import {ChevronLeft,ChevronRight,Pause,Play} from 'lucide-react';
-import {motion} from 'motion/react';
-import Image from 'next/image';
-import {useText} from './hooks';
-import {campaignStatus,type Campaign} from '@/lib/campaigns';
-export function Campaigns(){
- const {t,locale,link}=useText();const root=useRef<HTMLElement>(null),touch=useRef<number|null>(null);const [paused,setPaused]=useState(false),[reset,setReset]=useState(0);const [items,setItems]=useState<Campaign[]>([]);const [index,setIndex]=useState(0);const [now,setNow]=useState(0);
- useEffect(()=>{let cancelled=false;const refresh=async()=>{setNow(Date.now());try{const r=await fetch('/api/campaigns',{cache:'no-store'});if(r.ok){const data=await r.json();if(!cancelled)setItems(data.campaigns);}}catch{}};void refresh();const timer=setInterval(()=>void refresh(),15000);const visible=()=>{if(!document.hidden)void refresh();};document.addEventListener('visibilitychange',visible);return()=>{cancelled=true;clearInterval(timer);document.removeEventListener('visibilitychange',visible);};},[]);
- const eligible=items.filter(c=>campaignStatus(c,now)==='active');const current=eligible[index%eligible.length];const count=eligible.length;const key=eligible.map(c=>c.id).join('|');
- useEffect(()=>{const el=root.current;if(!el||count<2)return;const reduced=matchMedia('(prefers-reduced-motion: reduce)');let timer:ReturnType<typeof setTimeout>;const clear=()=>clearTimeout(timer);const start=()=>{clear();if(paused||document.hidden||reduced.matches||el.matches(':hover')||el.contains(document.activeElement))return;timer=setTimeout(()=>{setIndex(i=>(i+1)%count);start();},3000);};const leave=()=>{start();};el.addEventListener('pointerenter',clear);el.addEventListener('pointerleave',leave);el.addEventListener('focusin',clear);el.addEventListener('focusout',leave);document.addEventListener('visibilitychange',start);reduced.addEventListener('change',start);start();return()=>{clear();el.removeEventListener('pointerenter',clear);el.removeEventListener('pointerleave',leave);el.removeEventListener('focusin',clear);el.removeEventListener('focusout',leave);document.removeEventListener('visibilitychange',start);reduced.removeEventListener('change',start);};},[count,key,paused,reset]);
- const select=(n:number)=>{setIndex((n+count)%count);setReset(v=>v+1);};if(!current)return null;
- const text=(v:Campaign['title'])=>v[locale]||v.az;const href=current.destination.startsWith('/')&&!/^\/(az|ru|en)(\/|$)/.test(current.destination)?link(current.destination.slice(1)):current.destination;
- const artwork=!!current.image_path&&!text(current.description)&&!text(current.cta);
- const image=current.image_path?<Image unoptimized src={process.env.NEXT_PUBLIC_SUPABASE_URL+'/storage/v1/object/public/campaign-images/'+current.image_path} alt={text(current.title)} width={1600} height={700}/>:null;
- return <section ref={root} className="campaignSection premiumCampaign" aria-label={t('campaigns')} tabIndex={0} onKeyDown={e=>{if(e.target!==e.currentTarget||count<2)return;if(e.key==='ArrowRight')select(index+1);if(e.key==='ArrowLeft')select(index-1);}} onTouchStart={e=>{touch.current=e.touches[0].clientX;}} onTouchEnd={e=>{if(count>1&&touch.current!==null){const d=e.changedTouches[0].clientX-touch.current;if(Math.abs(d)>50)select(index+(d<0?1:-1));}touch.current=null;}}>
- <motion.article key={current.id} initial={count>1?{opacity:.5}:false} animate={{opacity:1}} transition={{duration:.3}} className={'campaignBanner'+(artwork?' artworkBanner':'')}>
- {artwork?<a href={href} aria-label={text(current.title)}>{image}</a>:<>{image}<div><span className="kicker">{t('campaigns')}</span><h2>{text(current.title)}</h2><p>{text(current.description)}</p><a className="button primary" href={href}>{text(current.cta)||t('explore')}</a></div></>}
- </motion.article>{count>1&&<div className="campaignControls"><button className="icon" aria-label={t('previous')} onClick={()=>select(index-1)}><ChevronLeft size={20}/></button><div className="campaignDots">{eligible.map((c,i)=><button key={c.id} aria-label={text(c.title)} aria-current={i===index%count} onClick={()=>select(i)}/>)}</div><button className="icon" aria-label={t('next')} onClick={()=>select(index+1)}><ChevronRight size={20}/></button><button className="icon" aria-label={t(paused?'autoplayPlay':'autoplayPause')} aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?<Play size={17}/>:<Pause size={17}/>}</button></div>}</section>;
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useText } from "./hooks";
+import { campaignStatus, type Campaign } from "@/lib/campaigns";
+import { SlidingCarousel } from "./sliding-carousel";
+export function Campaigns() {
+  const { t, locale, link } = useText();
+  const [items, setItems] = useState<Campaign[]>([]);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = async () => {
+      setNow(Date.now());
+      try {
+        const r = await fetch("/api/campaigns", { cache: "no-store" });
+        if (r.ok) {
+          const data = await r.json();
+          if (!cancelled) setItems(data.campaigns);
+        }
+      } catch {}
+    };
+    void refresh();
+    const timer = setInterval(() => void refresh(), 15000);
+    const visible = () => {
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, []);
+
+  const eligible = items.filter((c) => campaignStatus(c, now) === "active");
+  return (
+    <SlidingCarousel
+      className="campaignSlider"
+      items={eligible}
+      interval={3000}
+      label={t("campaigns")}
+      render={(current, _active, preload) => {
+        const text = (v: Campaign["title"]) => v[locale] || v.az;
+        const href =
+          current.destination.startsWith("/") &&
+          !/^\/(az|ru|en)(\/|$)/.test(current.destination)
+            ? link(current.destination.slice(1))
+            : current.destination;
+        const artwork =
+          !!current.image_path &&
+          !text(current.description) &&
+          !text(current.cta);
+        const image = current.image_path ? (
+          <Image
+            unoptimized
+            draggable={false}
+            loading={preload ? "eager" : "lazy"}
+            src={
+              process.env.NEXT_PUBLIC_SUPABASE_URL +
+              "/storage/v1/object/public/campaign-images/" +
+              current.image_path
+            }
+            alt={text(current.title)}
+            width={1600}
+            height={700}
+          />
+        ) : null;
+        return (
+          <article
+            className={"campaignBanner" + (artwork ? " artworkBanner" : "")}
+          >
+            {artwork ? (
+              <a href={href} aria-label={text(current.title)}>
+                {image}
+              </a>
+            ) : (
+              <>
+                {image}
+                <div>
+                  <span className="kicker">{t("campaigns")}</span>
+                  <h2>{text(current.title)}</h2>
+                  <p>{text(current.description)}</p>
+                  <a className="button primary" href={href}>
+                    {text(current.cta) || t("explore")}
+                  </a>
+                </div>
+              </>
+            )}
+          </article>
+        );
+      }}
+    />
+  );
 }
