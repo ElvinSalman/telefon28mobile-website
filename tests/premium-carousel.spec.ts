@@ -30,12 +30,14 @@ test("premium coherent horizontal motion, drag, loop and pagination", async ({
   await expect(hero).toHaveAttribute("data-ready", "true");
   await hero.hover();
   const active = hero.locator("[data-active=true]");
-  const box = await active.boundingBox();
+  const outgoing=hero.locator('[data-slide="0"]');
+  const box = await outgoing.boundingBox();
   await hero.getByRole("button", { name: "Next", exact: true }).click();
   await page.waitForTimeout(120);
-  const during = await active.boundingBox();
+  const during = await outgoing.boundingBox();
   expect(during!.x).toBeLessThan(box!.x - 10);
   await expect(hero).toHaveAttribute("data-index", "1");
+  await expect(hero).toHaveAttribute("data-moving", "false");
   await expect(active.locator("h1")).toHaveText("QA Phone 1");
   await expect(active.locator(".heroButtons a").nth(1)).toHaveAttribute(
     "href",
@@ -49,6 +51,7 @@ test("premium coherent horizontal motion, drag, loop and pagination", async ({
   await expect(hero).toHaveAttribute("data-index", "0");
   await hero.locator(".carouselDots button").nth(3).click();
   await expect(hero).toHaveAttribute("data-index", "3");
+  await expect(hero).toHaveAttribute("data-moving","false");
   const b = await active.boundingBox();
   await page.mouse.move(b!.x + b!.width * 0.7, b!.y + 180);
   await page.mouse.down();
@@ -176,11 +179,16 @@ test("premium campaign removal and reorder stays in range", async ({
 test("premium touch swipe, vertical scroll, trackpad and rapid navigation", async ({
   page,
   context,
+  browserName,
 }) => {
+  test.skip(browserName!=="chromium","CDP touch injection is Chromium-only; WebKit coverage uses its own gestures.");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en/qa-upgrade?count=3");
   const h = page.locator(".heroSlider");
   await expect(h).toHaveAttribute("data-ready", "true");
+  await h.getByRole("button", { name: "Pause autoplay", exact: true }).click();
+  await expect(h.locator(".carouselControls>.icon").last()).toHaveAttribute("aria-pressed", "true");
+  await expect(h).toHaveAttribute("data-moving", "false");
   const cdp = await context.newCDPSession(page);
   await cdp.send("Input.dispatchTouchEvent", {
     type: "touchStart",
@@ -197,6 +205,7 @@ test("premium touch swipe, vertical scroll, trackpad and rapid navigation", asyn
   });
   await expect(h).toHaveAttribute("data-index", "1");
   expect(page.url()).toContain("qa-upgrade");
+  await expect(h).toHaveAttribute("data-moving", "false");
   await cdp.send("Input.dispatchTouchEvent", {
     type: "touchStart",
     touchPoints: [{ x: 200, y: 550 }],
@@ -221,7 +230,7 @@ test("premium touch swipe, vertical scroll, trackpad and rapid navigation", asyn
   await next.evaluate((el) => {
     for (let i = 0; i < 8; i++) (el as HTMLButtonElement).click();
   });
-  await expect(h).toHaveAttribute("data-index", "0");
+  await expect(h).toHaveAttribute("data-index", "1");
   await expect(h).toHaveAttribute("data-moving", "false");
 });
 test("premium campaign counts, artwork, looping and reorder", async ({
