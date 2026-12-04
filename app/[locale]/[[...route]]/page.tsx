@@ -1,3 +1,4 @@
+import {Promotions} from "@/components/promotions";
 import {CreditCalculator,TradeCalculator} from "@/components/calculators";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -87,6 +88,7 @@ export default async function Page({ params }: { params: Params }) {
         <Home />
       </>
     );
+  if (route.length === 1 && page === "promo") return <Promotions/>;
   if (route.length === 1 && page === "admin") redirect("/admin");
   if (route.length === 1 && ["stores", "contact"].includes(page))
     return <Stores />;
