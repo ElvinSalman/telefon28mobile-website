@@ -1,4 +1,6 @@
 "use client";
+import { ConditionBadge, ConditionLabel } from "./condition-badge";
+import {ProductVariants} from "./product-variants";
 import { ProductPrice } from "./product-price";
 import { ProductGallery } from "./product-gallery";
 import { useInventory } from "./inventory";
@@ -103,6 +105,7 @@ export function Card({ p, i = 0 }: { p: Product; i?: number }) {
       className="card"
     >
       <div className="cardImage">
+        <ConditionBadge product={p}/>
         <Link href={link("products/" + p.slug)}>
           <Art p={p} />
         </Link>
@@ -125,21 +128,8 @@ export function Card({ p, i = 0 }: { p: Product; i?: number }) {
           <Actions p={p} compact />
         </div>
       </div>
-      <Modal open={open} close={() => setOpen(false)} title={p.name}>
-        <Art p={p} />
-        <p>
-          {p.storage} {p.color}
-        </p>
-        <h3><ProductPrice product={p} /></h3>
-        <p>{t("priceNote")}</p>
-        <Actions p={p} />
-        <Link
-          className="textlink"
-          href={link("products/" + p.slug)}
-          onClick={() => setOpen(false)}
-        >
-          {t("view")} <ArrowUpRight size={16} />
-        </Link>
+      <Modal open={open} close={() => setOpen(false)} title={t("quick")}>
+        <QuickProduct product={p} close={()=>setOpen(false)}/>
       </Modal>
     </motion.article>
   );
@@ -170,6 +160,8 @@ export function Detail({ p }: { p: Product }) {
           <p>{p.description?.[locale] || p.description?.az}</p>
           <p>{[p.storage, p.color].filter(Boolean).join(" · ")}</p>
           <h2><ProductPrice product={p} /></h2>
+          <ConditionLabel product={p}/>
+          <ProductVariants product={p}/>
           <small>{t("priceNote")}</small>
           <Actions p={p} />
           <Link className="button outline productCreditAction" href={link("credit")+"?product="+encodeURIComponent(p.slug)}>{t("credit")}</Link>
@@ -209,15 +201,7 @@ export function Detail({ p }: { p: Product }) {
               ))}
           </dl>
 
-          <div className="chips">
-            {products
-              .filter((x) => x.name === p.name && x.slug !== p.slug)
-              .map((x) => (
-                <Link key={x.slug} href={link("products/" + x.slug)}>
-                  {x.storage} {x.color}
-                </Link>
-              ))}
-          </div>
+
         </div>
       </div>
       <h2>{t("related")}</h2>
@@ -229,3 +213,5 @@ export function Detail({ p }: { p: Product }) {
     </div>
   );
 }
+
+function QuickProduct({product,close}:{product:Product;close:()=>void}){const [selected,setSelected]=useState(product);const {t,link}=useText();return <><div className="conditionImage"><Art p={selected}/><ConditionBadge product={selected}/></div><h3>{selected.name}</h3><p>{selected.storage} · {selected.color}</p><ProductPrice product={selected}/><ConditionLabel product={selected}/><ProductVariants product={selected} onSelect={setSelected}/><p>{t('priceNote')}</p><Actions p={selected}/><Link className="button outline productCreditAction" href={link('credit')+'?product='+encodeURIComponent(selected.slug)}>{t('credit')}</Link><Link className="textlink" href={link('products/'+selected.slug)} onClick={close}>{t('view')}<ArrowUpRight size={16}/></Link></>;}

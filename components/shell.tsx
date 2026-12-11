@@ -1,4 +1,5 @@
 "use client";
+import {ConditionBadge} from "./condition-badge";
 import { useEffect, useState, createContext, useContext } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -224,7 +225,7 @@ function Frame({ children }: { children: React.ReactNode }) {
                     href={link("products/" + p.slug)}
                     onClick={() => setPanel("")}
                   >
-                    {p.name} {p.storage}
+                    <span className="searchProductName">{p.name} {p.storage}<ConditionBadge product={p}/></span>
                     <b>{money(p.price)}</b>
                   </Link>
                 ))}

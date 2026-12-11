@@ -8,6 +8,7 @@ import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { useInventory } from "./inventory";
 import { useText } from "./hooks";
 import { artFor } from "@/lib/art";
+import {ConditionBadge} from "./condition-badge";
 import { ProductPrice } from "./product-price";
 import { Campaigns } from "./campaigns";
 import { Card } from "./products";
@@ -81,6 +82,7 @@ function HeroCard({
         </div>
         {visual ? (
           <div className="heroVisual photographicHero">
+            {hero&&<ConditionBadge product={hero}/>}
             <div className="device">
               <Image
                 unoptimized

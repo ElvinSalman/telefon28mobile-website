@@ -24,7 +24,7 @@ export const productInput = z.object({
   source_url: z.string().url().startsWith("https://").nullable().default(null),
   storage: z.string().max(80).default(""),
   color: z.string().max(80).default(""),
-  condition: z.enum(["new", "used", "refurbished"]).nullable().default(null),
+  condition: z.enum(["new", "used", "refurbished"]).nullable().optional(),
   description: z
     .object({
       az: z.string().max(4000).optional(),

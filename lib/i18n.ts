@@ -1,6 +1,11 @@
 export const locales = ["az", "ru", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const copy = {
+ autocompleteNewValue: ['Uyğun qeyd yoxdur. Yeni dəyər daxil edə bilərsiniz.','Совпадений нет. Можно ввести новое значение.','No matching saved value. You can enter a new value.'],
+ preOwnedBadge: ['2-ci əl','Б/У','Pre-owned'],
+ tradeModelSearch: ['Marka və ya model axtarın','Найдите марку или модель','Search brand or model'],
+ tradeNoModels: ['Uyğun model tapılmadı. Fərdi qiymətləndirmə üçün müraciət edə bilərsiniz.','Подходящая модель не найдена. Можно запросить индивидуальную оценку.','No matching model. You can request a personal quotation.'],
+ tradeModelUnavailable: ['Bu model üçün uyğun yaddaş variantı yoxdur.','Для этой модели нет доступного объёма памяти.','No eligible storage capacity is available for this model.'],
  estimateChanged:["Seçim və ya qiymət dəyişib. Məlumatları yeniləyib yenidən seçin.","Выбор или цена изменились. Обновите данные и выберите снова.","The selection or price changed. Refresh and select again."],
  creditSearch:["Müddət və şərt axtar","Поиск срока и условий","Search terms and periods"],valuationSearch:["Brend, model və yaddaş axtar","Поиск бренда, модели и памяти","Search brand, model and storage"],
 

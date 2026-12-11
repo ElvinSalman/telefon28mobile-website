@@ -11,6 +11,7 @@ import {
   Scan,
 } from "lucide-react";
 import type { Product } from "@/data/products";
+import {ConditionBadge} from "./condition-badge";
 import { useText } from "./hooks";
 
 export function ProductGallery({ product }: { product: Product }) {
@@ -90,7 +91,8 @@ export function ProductGallery({ product }: { product: Product }) {
   );
   if (!current)
     return (
-      <div className="galleryEmpty">
+      <div className="galleryEmpty conditionImage">
+        <ConditionBadge product={product}/>
         <Scan aria-hidden="true" />
         <span>{t("missingPhoto")}</span>
       </div>
@@ -110,6 +112,7 @@ export function ProductGallery({ product }: { product: Product }) {
         onKeyDown={keyboard}
       >
         <div className="galleryStage">
+          <ConditionBadge product={product}/>
           <Dialog.Trigger asChild>
             <button
               type="button"
