@@ -21,6 +21,7 @@ export function Catalog() {
     else p.delete(k);
     window.history.replaceState(null, "", path + (p.size ? "?" + p : ""));
   }
+  const condition = ["new", "used"].includes(get("condition")) ? get("condition") : "";
   const result = products.filter(
     (p) =>
       [p.name, p.color, p.storage]
@@ -30,6 +31,7 @@ export function Catalog() {
       (["category", "brand", "color", "storage"] as const).every(
         (k) => !get(k) || p[k] === get(k),
       ) &&
+      (!condition || p.condition === condition) &&
       (!get("discount") || (p.compareAtPrice != null && p.compareAtPrice > p.price)) &&
       p.price >= Number(get("min") || 0) &&
       p.price <= Number(get("max") || Infinity),
@@ -63,6 +65,7 @@ export function Catalog() {
           </span>
         </label>
       ))}
+      <label>{t('deviceCondition')}<span className="catalogSelect"><select value={condition} onChange={e=>update('condition',e.target.value)}><option value="">{t('all')}</option><option value="new">{t('conditionFilterNew')}</option><option value="used">{t('conditionFilterUsed')}</option></select><ChevronDown aria-hidden="true"/></span></label>
       <div className="pair">
         {(["min", "max"] as const).map((k) => (
           <label key={k}>

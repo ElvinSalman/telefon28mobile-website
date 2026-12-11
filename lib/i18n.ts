@@ -1,6 +1,7 @@
 export const locales = ["az", "ru", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const copy = {
+ conditionFilterNew: ['Yeni','Новые','New'],conditionFilterUsed: ['İkinci əl','Б/У','Pre-owned'],
  autocompleteNewValue: ['Uyğun qeyd yoxdur. Yeni dəyər daxil edə bilərsiniz.','Совпадений нет. Можно ввести новое значение.','No matching saved value. You can enter a new value.'],
  preOwnedBadge: ['2-ci əl','Б/У','Pre-owned'],
  tradeModelSearch: ['Marka və ya model axtarın','Найдите марку или модель','Search brand or model'],
