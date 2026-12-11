@@ -13,3 +13,5 @@ Files: components/{autocomplete,admin-calculators,calculators,condition-badge,pr
 Remaining: final build/typecheck results, diff check, commit/integrate/push, Vercel Ready and read-only live custom-domain verification. No temporary QA route remains after harness cleanup.
 
 Commands: `git status --short`; `npm.cmd run lint`; `npm.cmd run build`; `npm.cmd run typecheck`. Focused fixture harness: set UPGRADE_TEST_FILE to `tests/(admin-autocomplete|client-calculators|client-variants|client-database).spec.ts`, CAROUSEL_ENGINES=1; run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-upgrade-local.ps1 -UI`. Do not write test records to production.
+
+Release milestone: final lint/typecheck/build/diff checks passed. Application `17df9ea` pushed to main and Vercel deployment `telefon28mobile-website-1z8jycj9q.vercel.app` is Ready with custom-domain alias. All four workstreams implemented. Focused totals: 22 passing engine cases across final suite runs. See CLIENT_UPGRADE_HANDOVER.md for evidence and limitations. Final live read-only evidence collection is completing; no production data writes.
